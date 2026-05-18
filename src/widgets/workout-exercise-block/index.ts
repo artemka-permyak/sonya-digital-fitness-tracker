@@ -1,0 +1,1 @@
+export { WorkoutExerciseBlock } from './WorkoutExerciseBlock';

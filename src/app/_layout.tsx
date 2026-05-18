@@ -46,6 +46,15 @@ export default function RootLayout() {
                   name="exercise/create"
                   options={{ presentation: 'modal' }}
                 />
+                <Stack.Screen name="workout/[id]/index" />
+                <Stack.Screen
+                  name="workout/create"
+                  options={{ presentation: 'modal' }}
+                />
+                <Stack.Screen
+                  name="workout/[id]/exercise-picker"
+                  options={{ presentation: 'modal' }}
+                />
               </Stack>
             </UserHydrator>
           </DatabaseProvider>
