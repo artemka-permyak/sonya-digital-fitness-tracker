@@ -59,6 +59,10 @@ export default function RootLayout() {
                   name="body-weight/log"
                   options={{ presentation: 'modal' }}
                 />
+                <Stack.Screen
+                  name="progress/exercise-picker"
+                  options={{ presentation: 'modal' }}
+                />
               </Stack>
             </UserHydrator>
           </DatabaseProvider>

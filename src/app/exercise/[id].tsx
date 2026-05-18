@@ -1,27 +1,45 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Trash2 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { derivePersonalRecords } from '@/entities/personal-record';
+import { useStrengthSeries } from '@/features/progress/strength-chart';
 import { useExerciseRepository } from '@/shared/storage';
 import { useThemeStore } from '@/shared/theme';
 import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { AppBadge } from '@/shared/ui/app-badge';
-import { AppCard } from '@/shared/ui/app-card';
 import { AppScreen } from '@/shared/ui/app-screen';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { PersonalRecordsCard } from '@/widgets/personal-records';
 
 export default function ExerciseDetailsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const colors = useThemeStore((s) => s.colors);
   const repo = useExerciseRepository();
-  const [refreshKey] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, []),
+  );
 
   const exercise = useMemo(() => {
     if (!params.id) return null;
     return repo.findById(params.id);
   }, [repo, params.id, refreshKey]);
+
+  const strength = useStrengthSeries(params.id ?? null, refreshKey);
+
+  const records = useMemo(() => {
+    if (!params.id) return [];
+    return derivePersonalRecords({
+      exerciseId: params.id,
+      setsByWorkoutId: strength.bestSets,
+    });
+  }, [params.id, strength.bestSets]);
 
   const handleDelete = () => {
     if (!exercise?.isCustom) return;
@@ -43,10 +61,10 @@ export default function ExerciseDetailsScreen() {
   };
 
   return (
-    <AppScreen>
+    <AppScreen padded={false}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <View className="flex-row items-center justify-between pb-4">
+      <View className="flex-row items-center justify-between px-5 pt-2">
         <Pressable
           onPress={() => router.back()}
           hitSlop={8}
@@ -71,9 +89,11 @@ export default function ExerciseDetailsScreen() {
       </View>
 
       {!exercise ? (
-        <EmptyState title="Exercise not found" description="It may have been deleted." />
+        <View className="flex-1 px-5">
+          <EmptyState title="Exercise not found" description="It may have been deleted." />
+        </View>
       ) : (
-        <View className="gap-4">
+        <ScrollView contentContainerClassName="px-5 pb-8 gap-4">
           <View className="gap-2">
             <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">
               {exercise.name}
@@ -85,15 +105,19 @@ export default function ExerciseDetailsScreen() {
             </View>
           </View>
 
-          <AppCard>
+          <PersonalRecordsCard records={records} />
+
+          <View className="rounded-2xl border border-dashed border-border p-4 dark:border-border-dark">
             <Text className="text-sm font-semibold text-muted dark:text-muted-dark">
-              History
+              Tracked sessions
             </Text>
             <Text className="mt-1 text-foreground dark:text-foreground-dark">
-              Performance history and personal records arrive in Stage 7.
+              {strength.points.length === 0
+                ? 'Log this exercise in a workout to start the history.'
+                : `${strength.points.length} workouts contain this exercise.`}
             </Text>
-          </AppCard>
-        </View>
+          </View>
+        </ScrollView>
       )}
     </AppScreen>
   );
