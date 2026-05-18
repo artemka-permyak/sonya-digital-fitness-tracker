@@ -8,6 +8,7 @@ import { ExerciseFilters } from '@/features/exercises/exercise-filters';
 import { ExerciseSearch } from '@/features/exercises/exercise-search';
 import { useExerciseRepository } from '@/shared/storage';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useTranslation } from '@/shared/i18n';
 import { useThemeStore } from '@/shared/theme';
 import { AppScreen } from '@/shared/ui/app-screen';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -15,6 +16,7 @@ import { ExerciseCard } from '@/widgets/exercise-card';
 
 export default function ExercisesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
   const repo = useExerciseRepository();
 
@@ -45,22 +47,27 @@ export default function ExercisesScreen() {
     router.push({ pathname: '/exercise/[id]', params: { id: exercise.id } });
   };
 
+  const countLabel = t(
+    exercises.length === 1 ? 'exercises.countOne' : 'exercises.countOther',
+    { count: exercises.length },
+  );
+
   return (
     <AppScreen padded={false}>
       <View className="gap-4 px-5 pb-3 pt-4">
         <View className="flex-row items-end justify-between">
           <View className="flex-1">
             <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">
-              Exercises
+              {t('exercises.title')}
             </Text>
             <Text className="mt-1 text-base text-muted dark:text-muted-dark">
-              {exercises.length} {exercises.length === 1 ? 'result' : 'results'}
+              {countLabel}
             </Text>
           </View>
           <Pressable
             onPress={() => router.push('/exercise/create')}
             accessibilityRole="button"
-            accessibilityLabel="Create exercise"
+            accessibilityLabel={t('exercises.detail.a11yCreate')}
             className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-90 dark:bg-primary-dark"
           >
             <Plus color={colors.primaryForeground} size={22} strokeWidth={2.5} />
@@ -87,8 +94,8 @@ export default function ExercisesScreen() {
         ListEmptyComponent={
           <EmptyState
             icon={Dumbbell}
-            title="No exercises found"
-            description="Try adjusting filters or create a custom one."
+            title={t('exercises.emptyTitle')}
+            description={t('exercises.emptyDescription')}
           />
         }
       />

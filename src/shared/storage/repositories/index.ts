@@ -18,3 +18,5 @@ export {
   useBodyWeightRepository,
   type CreateBodyWeightInput,
 } from './body-weight.repository';
+
+export { SettingsRepository, useSettingsRepository } from './settings.repository';

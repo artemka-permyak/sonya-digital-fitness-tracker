@@ -3,23 +3,24 @@ import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useTranslation } from '@/shared/i18n';
 import { useWorkoutRepository } from '@/shared/storage';
 import { AppButton } from '@/shared/ui/app-button';
 import { AppInput } from '@/shared/ui/app-input';
 
 import { createWorkoutSchema, type CreateWorkoutFormValues } from './schema';
 
-function defaultTitle(): string {
-  const now = new Date();
-  const hour = now.getHours();
-  if (hour < 11) return 'Morning workout';
-  if (hour < 17) return 'Afternoon workout';
-  return 'Evening workout';
-}
-
 export function CreateWorkoutForm() {
   const router = useRouter();
+  const { t } = useTranslation();
   const repo = useWorkoutRepository();
+
+  const defaultTitle = (() => {
+    const hour = new Date().getHours();
+    if (hour < 11) return t('workouts.create.defaultMorning');
+    if (hour < 17) return t('workouts.create.defaultAfternoon');
+    return t('workouts.create.defaultEvening');
+  })();
 
   const {
     control,
@@ -27,7 +28,7 @@ export function CreateWorkoutForm() {
     formState: { errors, isSubmitting },
   } = useForm<CreateWorkoutFormValues>({
     resolver: zodResolver(createWorkoutSchema),
-    defaultValues: { title: defaultTitle() },
+    defaultValues: { title: defaultTitle },
     mode: 'onSubmit',
   });
 
@@ -43,8 +44,8 @@ export function CreateWorkoutForm() {
         name="title"
         render={({ field: { value, onChange, onBlur } }) => (
           <AppInput
-            label="Title"
-            placeholder="Morning workout"
+            label={t('workouts.create.titleLabel')}
+            placeholder={t('workouts.create.titlePlaceholder')}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -52,22 +53,22 @@ export function CreateWorkoutForm() {
             autoFocus
             returnKeyType="done"
             onSubmitEditing={onSubmit}
-            error={errors.title?.message}
-            hint="You can rename it later from the workout screen."
+            error={errors.title?.message ? t(errors.title.message as never) : undefined}
+            hint={t('workouts.create.titleHint')}
           />
         )}
       />
 
       <View className="mt-auto gap-2">
         <AppButton
-          label="Start workout"
+          label={t('workouts.create.submit')}
           size="lg"
           fullWidth
           loading={isSubmitting}
           onPress={onSubmit}
         />
         <AppButton
-          label="Cancel"
+          label={t('common.cancel')}
           variant="ghost"
           size="md"
           fullWidth

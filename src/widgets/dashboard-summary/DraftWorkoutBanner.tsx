@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { type Workout } from '@/entities/workout';
 import { useElapsedSeconds } from '@/shared/hooks/useElapsedSeconds';
+import { useTranslation } from '@/shared/i18n';
 import { formatStopwatch } from '@/shared/lib/format-duration';
 import { useThemeStore } from '@/shared/theme';
 
@@ -12,6 +13,7 @@ type DraftWorkoutBannerProps = {
 };
 
 export function DraftWorkoutBanner({ workout, onPress }: DraftWorkoutBannerProps) {
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
   const elapsed = useElapsedSeconds(workout.startedAt);
 
@@ -26,7 +28,7 @@ export function DraftWorkoutBanner({ workout, onPress }: DraftWorkoutBannerProps
       </View>
       <View className="flex-1">
         <Text className="text-xs font-semibold uppercase tracking-wide text-primary dark:text-primary-dark">
-          Workout in progress
+          {t('dashboard.workoutInProgress')}
         </Text>
         <Text
           className="text-base font-semibold text-foreground dark:text-foreground-dark"

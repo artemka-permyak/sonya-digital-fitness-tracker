@@ -4,10 +4,12 @@ import { Alert } from 'react-native';
 
 import { useActiveWorkoutStore, useRestTimerStore } from '@/entities/workout';
 import { useHaptics } from '@/shared/hooks/useHaptics';
+import { useTranslation } from '@/shared/i18n';
 import { useWorkoutRepository } from '@/shared/storage';
 
 export function useFinishWorkout() {
   const router = useRouter();
+  const { t } = useTranslation();
   const repo = useWorkoutRepository();
   const finish = useActiveWorkoutStore((s) => s.finish);
   const stopTimer = useRestTimerStore((s) => s.stop);
@@ -29,11 +31,15 @@ export function useFinishWorkout() {
 
     if (totalSets === 0) {
       Alert.alert(
-        'Finish empty workout?',
-        'You have not added any sets yet.',
+        t('workouts.detail.finishEmptyTitle'),
+        t('workouts.detail.finishEmptyDescription'),
         [
-          { text: 'Keep going', style: 'cancel' },
-          { text: 'Finish anyway', style: 'destructive', onPress: proceed },
+          { text: t('workouts.detail.keepGoing'), style: 'cancel' },
+          {
+            text: t('workouts.detail.finishEmptyAction'),
+            style: 'destructive',
+            onPress: proceed,
+          },
         ],
       );
       return;
@@ -41,16 +47,19 @@ export function useFinishWorkout() {
 
     if (completedSets < totalSets) {
       Alert.alert(
-        'Finish workout?',
-        `${completedSets} of ${totalSets} sets are completed. The rest will be discarded from volume totals.`,
+        t('workouts.detail.finishPartialTitle'),
+        t('workouts.detail.finishPartialDescription', {
+          completed: completedSets,
+          total: totalSets,
+        }),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Finish', onPress: proceed },
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('workouts.detail.finish_'), onPress: proceed },
         ],
       );
       return;
     }
 
     proceed();
-  }, [repo, finish, stopTimer, haptics, router]);
+  }, [repo, finish, stopTimer, haptics, router, t]);
 }

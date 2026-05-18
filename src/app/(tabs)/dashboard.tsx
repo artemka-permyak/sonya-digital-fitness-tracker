@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { useUserStore } from '@/entities/user';
 import { type Workout } from '@/entities/workout';
+import { useTranslation } from '@/shared/i18n';
 import { calculateTotalVolume } from '@/shared/lib/calculate-volume';
 import { getThisWeek } from '@/shared/lib/date-range';
 import { useWorkoutRepository } from '@/shared/storage';
@@ -32,6 +33,7 @@ const MAX_RECENT = 3;
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const repo = useWorkoutRepository();
   const user = useUserStore((s) => s.user);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -99,7 +101,7 @@ export default function DashboardScreen() {
   return (
     <AppScreen scroll>
       <View className="gap-5">
-        <DashboardGreeting name={user?.name ?? 'there'} />
+        <DashboardGreeting name={user?.name ?? t('dashboard.defaultName')} />
 
         {activeDraft ? (
           <DraftWorkoutBanner
@@ -111,8 +113,10 @@ export default function DashboardScreen() {
         ) : null}
 
         <QuickActions
-          primaryLabel={activeDraft ? 'Continue workout' : 'Start workout'}
-          primaryHint={activeDraft ? activeDraft.title : 'New session'}
+          primaryLabel={
+            activeDraft ? t('dashboard.continueWorkout') : t('dashboard.startWorkout')
+          }
+          primaryHint={activeDraft ? activeDraft.title : t('dashboard.newSession')}
           onPrimary={handlePrimaryAction}
           onLogBodyWeight={() => router.push('/body-weight/log')}
         />

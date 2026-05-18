@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { useDateLocale } from '@/shared/i18n';
 import { calculateTotalVolume } from '@/shared/lib/calculate-volume';
 import { getLastNWeeks, type WeekBucket } from '@/shared/lib/date-range';
 import { useWorkoutRepository } from '@/shared/storage';
@@ -10,9 +11,10 @@ export type WeeklyVolumePoint = WeekBucket & {
 
 export function useWeeklyVolume(weeks: number, refreshKey: number): WeeklyVolumePoint[] {
   const repo = useWorkoutRepository();
+  const locale = useDateLocale();
 
   return useMemo(() => {
-    const buckets = getLastNWeeks(weeks);
+    const buckets = getLastNWeeks(weeks, new Date(), locale);
     return buckets.map<WeeklyVolumePoint>((bucket) => {
       const workouts = repo.list({
         status: 'completed',
@@ -28,5 +30,5 @@ export function useWeeklyVolume(weeks: number, refreshKey: number): WeeklyVolume
       }
       return { ...bucket, volume };
     });
-  }, [repo, weeks, refreshKey]);
+  }, [repo, weeks, refreshKey, locale]);
 }

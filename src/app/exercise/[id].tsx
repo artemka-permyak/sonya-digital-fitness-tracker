@@ -5,9 +5,10 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { derivePersonalRecords } from '@/entities/personal-record';
 import { useStrengthSeries } from '@/features/progress/strength-chart';
+import { useTranslation } from '@/shared/i18n';
+import { useEquipmentLabel, useMuscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { useExerciseRepository } from '@/shared/storage';
 import { useThemeStore } from '@/shared/theme';
-import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { AppBadge } from '@/shared/ui/app-badge';
 import { AppScreen } from '@/shared/ui/app-screen';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -18,6 +19,9 @@ export default function ExerciseDetailsScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const colors = useThemeStore((s) => s.colors);
   const repo = useExerciseRepository();
+  const { t } = useTranslation();
+  const muscleLabel = useMuscleGroupLabel();
+  const equipLabel = useEquipmentLabel();
   const [refreshKey, setRefreshKey] = useState(0);
 
   useFocusEffect(
@@ -44,12 +48,12 @@ export default function ExerciseDetailsScreen() {
   const handleDelete = () => {
     if (!exercise?.isCustom) return;
     Alert.alert(
-      'Delete exercise?',
-      `"${exercise.name}" will be removed from your library.`,
+      t('exercises.detail.deleteTitle'),
+      t('exercises.detail.deleteDescription', { name: exercise.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             repo.deleteCustom(exercise.id);
@@ -69,7 +73,7 @@ export default function ExerciseDetailsScreen() {
           onPress={() => router.back()}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           className="-ml-2 h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
           <ChevronLeft color={colors.foreground} size={24} strokeWidth={2} />
@@ -80,7 +84,7 @@ export default function ExerciseDetailsScreen() {
             onPress={handleDelete}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Delete exercise"
+            accessibilityLabel={t('exercises.detail.a11yDelete')}
             className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
           >
             <Trash2 color={colors.danger} size={20} strokeWidth={2} />
@@ -90,7 +94,10 @@ export default function ExerciseDetailsScreen() {
 
       {!exercise ? (
         <View className="flex-1 px-5">
-          <EmptyState title="Exercise not found" description="It may have been deleted." />
+          <EmptyState
+            title={t('exercises.detail.notFound')}
+            description={t('exercises.detail.notFoundDescription')}
+          />
         </View>
       ) : (
         <ScrollView contentContainerClassName="px-5 pb-8 gap-4">
@@ -99,9 +106,11 @@ export default function ExerciseDetailsScreen() {
               {exercise.name}
             </Text>
             <View className="flex-row flex-wrap gap-1.5">
-              <AppBadge label={muscleGroupLabel(exercise.muscleGroup)} variant="primary" />
-              <AppBadge label={equipmentLabel(exercise.equipment)} variant="outline" />
-              {exercise.isCustom ? <AppBadge label="Custom" variant="success" /> : null}
+              <AppBadge label={muscleLabel(exercise.muscleGroup)} variant="primary" />
+              <AppBadge label={equipLabel(exercise.equipment)} variant="outline" />
+              {exercise.isCustom ? (
+                <AppBadge label={t('exercises.customBadge')} variant="success" />
+              ) : null}
             </View>
           </View>
 
@@ -109,12 +118,12 @@ export default function ExerciseDetailsScreen() {
 
           <View className="rounded-2xl border border-dashed border-border p-4 dark:border-border-dark">
             <Text className="text-sm font-semibold text-muted dark:text-muted-dark">
-              Tracked sessions
+              {t('exercises.detail.sessionsTitle')}
             </Text>
             <Text className="mt-1 text-foreground dark:text-foreground-dark">
               {strength.points.length === 0
-                ? 'Log this exercise in a workout to start the history.'
-                : `${strength.points.length} workouts contain this exercise.`}
+                ? t('exercises.detail.sessionsEmpty')
+                : t('exercises.detail.sessionsCount', { count: strength.points.length })}
             </Text>
           </View>
         </ScrollView>

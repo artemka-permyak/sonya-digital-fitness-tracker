@@ -175,6 +175,14 @@ export class WorkoutRepository {
     this.db.runSync('DELETE FROM workouts WHERE id = $id', { $id: id });
   }
 
+  clearAll(): void {
+    this.db.execSync(
+      `DELETE FROM workout_sets;
+       DELETE FROM workout_exercises;
+       DELETE FROM workouts;`,
+    );
+  }
+
   listExercises(workoutId: string): WorkoutExercise[] {
     return this.db
       .getAllSync<WorkoutExerciseRow>(

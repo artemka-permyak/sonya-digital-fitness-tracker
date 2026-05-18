@@ -1,5 +1,8 @@
 import { Text, View } from 'react-native';
 
+import { useTranslation } from '@/shared/i18n';
+import { kgToDisplay } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { AppCard } from '@/shared/ui/app-card';
 
 type WeekStatsCardProps = {
@@ -14,25 +17,34 @@ type Stat = {
   unit?: string;
 };
 
-function formatVolume(volume: number): { value: string; unit: string } {
-  if (volume >= 1000) {
-    return { value: (volume / 1000).toFixed(1), unit: 't' };
+function formatVolumeForUnit(
+  volumeKg: number,
+  unit: 'kg' | 'lb',
+  unitLabel: string,
+  tonLabel: string,
+): { value: string; unit: string } {
+  if (unit === 'kg' && volumeKg >= 1000) {
+    return { value: (volumeKg / 1000).toFixed(1), unit: tonLabel };
   }
-  return { value: String(Math.round(volume)), unit: 'kg' };
+  const value = kgToDisplay(volumeKg, unit);
+  return { value: String(Math.round(value)), unit: unitLabel };
 }
 
 export function WeekStatsCard({ workouts, completedSets, volume }: WeekStatsCardProps) {
-  const v = formatVolume(volume);
+  const { t } = useTranslation();
+  const unit = useSettingsStore((s) => s.unit);
+  const v = formatVolumeForUnit(volume, unit, t(`common.units.${unit}`), t('common.units.ton'));
+
   const stats: Stat[] = [
-    { label: 'Workouts', value: String(workouts) },
-    { label: 'Sets', value: String(completedSets) },
-    { label: 'Volume', value: v.value, unit: v.unit },
+    { label: t('dashboard.workouts'), value: String(workouts) },
+    { label: t('dashboard.sets'), value: String(completedSets) },
+    { label: t('dashboard.volume'), value: v.value, unit: v.unit },
   ];
 
   return (
     <AppCard>
       <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-        This week
+        {t('dashboard.weekTitle')}
       </Text>
       <View className="mt-3 flex-row">
         {stats.map((stat, idx) => (

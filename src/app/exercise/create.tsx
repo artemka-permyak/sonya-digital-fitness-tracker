@@ -1,9 +1,11 @@
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 
 import { CreateExerciseForm } from '@/features/exercises/create-exercise';
+import { useTranslation } from '@/shared/i18n';
 import { AppScreen } from '@/shared/ui/app-screen';
 
 export default function CreateExerciseScreen() {
+  const { t } = useTranslation();
   return (
     <AppScreen edges={['top', 'left', 'right', 'bottom']}>
       <KeyboardAvoidingView
@@ -12,10 +14,10 @@ export default function CreateExerciseScreen() {
       >
         <View className="gap-1 pb-4">
           <Text className="text-2xl font-bold text-foreground dark:text-foreground-dark">
-            New exercise
+            {t('exercises.create.title')}
           </Text>
           <Text className="text-sm text-muted dark:text-muted-dark">
-            Add a custom exercise to your library.
+            {t('exercises.create.subtitle')}
           </Text>
         </View>
         <CreateExerciseForm />

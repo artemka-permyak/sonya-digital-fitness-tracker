@@ -9,8 +9,11 @@ import { type Exercise } from '@/entities/exercise';
 import { useFinishWorkout } from '@/features/workouts/finish-workout';
 import { useElapsedSeconds } from '@/shared/hooks/useElapsedSeconds';
 import { useHaptics } from '@/shared/hooks/useHaptics';
+import { useTranslation } from '@/shared/i18n';
 import { calculateTotalVolume } from '@/shared/lib/calculate-volume';
 import { formatStopwatch } from '@/shared/lib/format-duration';
+import { formatWeightValue } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { useThemeStore } from '@/shared/theme';
 import { AppBadge } from '@/shared/ui/app-badge';
 import { AppButton } from '@/shared/ui/app-button';
@@ -24,6 +27,8 @@ export default function WorkoutDetailsScreen() {
   const router = useRouter();
   const colors = useThemeStore((s) => s.colors);
   const haptics = useHaptics();
+  const { t } = useTranslation();
+  const unit = useSettingsStore((s) => s.unit);
 
   const workoutRepo = useWorkoutRepository();
   const exerciseRepo = useExerciseRepository();
@@ -77,14 +82,19 @@ export default function WorkoutDetailsScreen() {
       <AppScreen>
         <Stack.Screen options={{ headerShown: false }} />
         <EmptyState
-          title="Workout not found"
-          description="It may have been deleted or never created."
+          title={t('common.notFound')}
+          description={t('exercises.detail.notFoundDescription')}
         />
       </AppScreen>
     );
   }
 
   const isReadOnly = workout.status === 'completed';
+
+  const restNotification = {
+    title: t('workouts.rest.notificationTitle'),
+    body: t('workouts.rest.notificationBody'),
+  };
 
   const handleAddSet = (workoutExerciseId: string) => {
     const previous = setsByExercise[workoutExerciseId] ?? [];
@@ -102,7 +112,7 @@ export default function WorkoutDetailsScreen() {
     const nextState = toggleSetCompleted(workoutRepo, workoutExerciseId, setId);
     if (nextState) {
       void haptics('success');
-      startRest(90);
+      startRest(90, restNotification);
     }
   };
 
@@ -112,12 +122,12 @@ export default function WorkoutDetailsScreen() {
 
   const handleDeleteWorkout = () => {
     Alert.alert(
-      'Delete workout?',
-      'This action cannot be undone.',
+      t('workouts.detail.deleteTitle'),
+      t('workouts.detail.deleteDescription'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             workoutRepo.delete(workout.id);
@@ -137,7 +147,7 @@ export default function WorkoutDetailsScreen() {
           onPress={() => router.back()}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           className="-ml-2 h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
           <ChevronLeft color={colors.foreground} size={24} strokeWidth={2} />
@@ -146,7 +156,7 @@ export default function WorkoutDetailsScreen() {
           onPress={handleDeleteWorkout}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Delete workout"
+          accessibilityLabel={t('common.delete')}
           className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
           <Trash2 color={colors.danger} size={20} strokeWidth={2} />
@@ -163,7 +173,11 @@ export default function WorkoutDetailsScreen() {
           </Text>
           <View className="flex-row items-center gap-2">
             <AppBadge
-              label={workout.status === 'draft' ? 'In progress' : 'Completed'}
+              label={
+                workout.status === 'draft'
+                  ? t('workouts.statusDraft')
+                  : t('workouts.statusCompleted')
+              }
               variant={workout.status === 'draft' ? 'primary' : 'success'}
             />
             {workout.status === 'draft' ? (
@@ -177,7 +191,7 @@ export default function WorkoutDetailsScreen() {
         <View className="flex-row gap-3">
           <View className="flex-1 rounded-2xl bg-card p-3 dark:bg-card-dark">
             <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-              Sets done
+              {t('workouts.detail.setsDone')}
             </Text>
             <Text className="mt-1 text-2xl font-bold text-foreground dark:text-foreground-dark">
               {completedCount}
@@ -189,19 +203,26 @@ export default function WorkoutDetailsScreen() {
           </View>
           <View className="flex-1 rounded-2xl bg-card p-3 dark:bg-card-dark">
             <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-              Volume
+              {t('workouts.detail.volume')}
             </Text>
             <Text className="mt-1 text-2xl font-bold text-foreground dark:text-foreground-dark">
-              {Math.round(totalVolume)}
-              <Text className="text-base font-medium text-muted dark:text-muted-dark"> kg</Text>
+              {formatWeightValue(totalVolume, unit)}
+              <Text className="text-base font-medium text-muted dark:text-muted-dark">
+                {' '}
+                {unit}
+              </Text>
             </Text>
           </View>
         </View>
 
         {exercises.length === 0 ? (
           <EmptyState
-            title="No exercises yet"
-            description={isReadOnly ? 'This workout has no exercises.' : 'Tap + to add the first one.'}
+            title={t('workouts.detail.noExercisesEditTitle')}
+            description={
+              isReadOnly
+                ? t('workouts.detail.noExercisesReadDescription')
+                : t('workouts.detail.noExercisesEditDescription')
+            }
           />
         ) : (
           exercises.map((we) => (
@@ -233,13 +254,18 @@ export default function WorkoutDetailsScreen() {
           >
             <Plus color={colors.foreground} size={18} strokeWidth={2} />
             <Text className="text-base font-semibold text-foreground dark:text-foreground-dark">
-              Add exercise
+              {t('workouts.detail.addExercise')}
             </Text>
           </Pressable>
         )}
 
         {isReadOnly ? null : (
-          <AppButton label="Finish workout" size="lg" fullWidth onPress={finish} />
+          <AppButton
+            label={t('workouts.detail.finish')}
+            size="lg"
+            fullWidth
+            onPress={finish}
+          />
         )}
       </ScrollView>
 

@@ -11,3 +11,7 @@ export {
   BodyWeightRepository,
   useBodyWeightRepository,
 } from './repositories/body-weight.repository';
+export {
+  SettingsRepository,
+  useSettingsRepository,
+} from './repositories/settings.repository';

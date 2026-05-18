@@ -8,6 +8,7 @@ import { BodyWeightChart } from '@/features/progress/body-weight-tracker';
 import { StrengthChart, useStrengthSeries } from '@/features/progress/strength-chart';
 import { useProgressUIStore } from '@/features/progress/ui-store';
 import { VolumeChart, useWeeklyVolume } from '@/features/progress/volume-chart';
+import { useTranslation } from '@/shared/i18n';
 import { useBodyWeightRepository, useExerciseRepository } from '@/shared/storage';
 import { AppCard } from '@/shared/ui/app-card';
 import { AppScreen } from '@/shared/ui/app-screen';
@@ -16,6 +17,7 @@ import { PersonalRecordsCard } from '@/widgets/personal-records';
 
 export default function ProgressScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
   const exerciseRepo = useExerciseRepository();
   const bodyWeightRepo = useBodyWeightRepository();
@@ -55,10 +57,10 @@ export default function ProgressScreen() {
       <View className="gap-5">
         <View>
           <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">
-            Progress
+            {t('progress.title')}
           </Text>
           <Text className="mt-1 text-base text-muted dark:text-muted-dark">
-            Volume, strength and body weight.
+            {t('progress.subtitle')}
           </Text>
         </View>
 
@@ -66,7 +68,7 @@ export default function ProgressScreen() {
 
         <View className="gap-2">
           <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-            Strength
+            {t('progress.strengthSection')}
           </Text>
           <Pressable
             onPress={() => router.push('/progress/exercise-picker')}
@@ -75,13 +77,13 @@ export default function ProgressScreen() {
           >
             <View className="flex-1">
               <Text className="text-xs text-muted dark:text-muted-dark">
-                Tracked exercise
+                {t('progress.trackedExercise')}
               </Text>
               <Text
                 className="text-base font-semibold text-foreground dark:text-foreground-dark"
                 numberOfLines={1}
               >
-                {selectedExercise ? selectedExercise.name : 'Choose an exercise'}
+                {selectedExercise ? selectedExercise.name : t('progress.pickAnExercise')}
               </Text>
             </View>
             <ChevronRight color={colors.muted} size={20} strokeWidth={2} />
@@ -98,7 +100,7 @@ export default function ProgressScreen() {
           ) : (
             <AppCard>
               <Text className="text-foreground dark:text-foreground-dark">
-                Pick an exercise above to chart 1RM trend and personal records.
+                {t('progress.pickPromptCard')}
               </Text>
             </AppCard>
           )}

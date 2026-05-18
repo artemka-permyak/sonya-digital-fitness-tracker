@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { type Workout } from '@/entities/workout';
+import { useTranslation } from '@/shared/i18n';
 import { WorkoutCard } from '@/widgets/workout-card';
 
 type RecentWorkout = {
@@ -16,16 +17,17 @@ type RecentWorkoutsListProps = {
 
 export function RecentWorkoutsList({ items }: RecentWorkoutsListProps) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   if (items.length === 0) {
     return (
       <View className="gap-2">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Recent
+          {t('dashboard.recent')}
         </Text>
         <View className="rounded-2xl border border-dashed border-border p-5 dark:border-border-dark">
           <Text className="text-center text-sm text-muted dark:text-muted-dark">
-            No completed workouts yet. Hit it.
+            {t('dashboard.recentEmpty')}
           </Text>
         </View>
       </View>
@@ -36,7 +38,7 @@ export function RecentWorkoutsList({ items }: RecentWorkoutsListProps) {
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Recent
+          {t('dashboard.recent')}
         </Text>
         <Pressable
           onPress={() => router.push('/(tabs)/workouts')}
@@ -44,7 +46,7 @@ export function RecentWorkoutsList({ items }: RecentWorkoutsListProps) {
           accessibilityRole="button"
         >
           <Text className="text-sm font-semibold text-primary dark:text-primary-dark">
-            See all
+            {t('dashboard.seeAll')}
           </Text>
         </Pressable>
       </View>

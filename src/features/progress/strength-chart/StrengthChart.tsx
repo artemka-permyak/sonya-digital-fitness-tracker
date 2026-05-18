@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
+import { useDateLocale, useTranslation } from '@/shared/i18n';
+import { kgToDisplay } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { AppCard } from '@/shared/ui/app-card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useThemeStore } from '@/shared/theme';
@@ -21,6 +24,10 @@ const END_SPACING = 24;
 
 export function StrengthChart({ exerciseName, points }: StrengthChartProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
+  const locale = useDateLocale();
+  const unit = useSettingsStore((s) => s.unit);
+  const unitLabel = t(`common.units.${unit}`);
   const [containerWidth, setContainerWidth] = useState(0);
 
   if (points.length < 2) {
@@ -31,25 +38,26 @@ export function StrengthChart({ exerciseName, points }: StrengthChartProps) {
         </Text>
         <EmptyState
           icon={TrendingUp}
-          title="Need at least 2 sessions"
-          description="Log this exercise across more workouts to see a trend."
+          title={t('progress.strengthEmptyTitle')}
+          description={t('progress.strengthEmptyDescription')}
         />
       </AppCard>
     );
   }
 
   const data = points.map((p) => ({
-    value: Math.round(p.estimated1rm * 10) / 10,
-    label: format(new Date(p.startedAt), 'd MMM'),
+    value: Math.round(kgToDisplay(p.estimated1rm, unit) * 10) / 10,
+    label: format(new Date(p.startedAt), 'd MMM', { locale }),
   }));
 
-  const values = points.map((p) => p.estimated1rm);
+  const values = data.map((d) => d.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const padding = Math.max(2, (max - min) * 0.2);
   const yMin = Math.max(0, Math.floor(min - padding));
   const yMax = Math.ceil(max + padding);
   const latest = points[points.length - 1];
+  const latestDisplay = latest ? kgToDisplay(latest.estimated1rm, unit) : null;
 
   const plotWidth = Math.max(0, containerWidth - Y_AXIS_LABEL_WIDTH);
   const spacing =
@@ -68,13 +76,16 @@ export function StrengthChart({ exerciseName, points }: StrengthChartProps) {
             {exerciseName}
           </Text>
           <Text className="mt-0.5 text-xs text-muted dark:text-muted-dark">
-            estimated 1RM trend
+            {t('progress.strengthSubtitle')}
           </Text>
         </View>
-        {latest ? (
+        {latestDisplay !== null ? (
           <Text className="text-xl font-bold tabular-nums text-foreground dark:text-foreground-dark">
-            {Math.round(latest.estimated1rm)}
-            <Text className="text-sm font-medium text-muted dark:text-muted-dark"> kg</Text>
+            {Math.round(latestDisplay)}
+            <Text className="text-sm font-medium text-muted dark:text-muted-dark">
+              {' '}
+              {unitLabel}
+            </Text>
           </Text>
         ) : null}
       </View>
@@ -106,7 +117,7 @@ export function StrengthChart({ exerciseName, points }: StrengthChartProps) {
             yAxisColor={colors.border}
             xAxisLabelTextStyle={{ color: colors.muted, fontSize: 10 }}
             yAxisTextStyle={{ color: colors.muted, fontSize: 10 }}
-            yAxisLabelSuffix=" kg"
+            yAxisLabelSuffix={` ${unitLabel}`}
             noOfSections={3}
             yAxisOffset={yMin}
             maxValue={yMax - yMin}

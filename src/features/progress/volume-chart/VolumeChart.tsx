@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 
+import { useTranslation } from '@/shared/i18n';
+import { kgToDisplay } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { AppCard } from '@/shared/ui/app-card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useThemeStore } from '@/shared/theme';
@@ -18,13 +21,18 @@ const INITIAL_SPACING = 16;
 const END_SPACING = 16;
 const BAR_WIDTH = 18;
 
-function formatVolume(volume: number): string {
-  if (volume >= 1000) return `${(volume / 1000).toFixed(1)}t`;
-  return `${Math.round(volume)}`;
+function formatBarLabel(volumeKg: number, unit: 'kg' | 'lb', tonLabel: string): string {
+  if (unit === 'kg' && volumeKg >= 1000) {
+    return `${(volumeKg / 1000).toFixed(1)}${tonLabel}`;
+  }
+  return `${Math.round(kgToDisplay(volumeKg, unit))}`;
 }
 
 export function VolumeChart({ points }: VolumeChartProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
+  const unit = useSettingsStore((s) => s.unit);
+  const unitLabel = t(`common.units.${unit}`);
   const [containerWidth, setContainerWidth] = useState(0);
 
   const hasData = points.some((p) => p.volume > 0);
@@ -33,20 +41,20 @@ export function VolumeChart({ points }: VolumeChartProps) {
     return (
       <AppCard>
         <Text className="mb-1 text-sm font-semibold text-foreground dark:text-foreground-dark">
-          Weekly volume
+          {t('progress.weeklyVolumeTitle')}
         </Text>
         <EmptyState
           icon={TrendingUp}
-          title="No volume yet"
-          description="Finish a workout to start tracking weekly load."
+          title={t('progress.weeklyVolumeEmptyTitle')}
+          description={t('progress.weeklyVolumeEmptyDescription')}
         />
       </AppCard>
     );
   }
 
-  const maxValue = Math.max(...points.map((p) => p.volume));
+  const maxValueDisplay = Math.max(...points.map((p) => kgToDisplay(p.volume, unit)));
   const data = points.map((p) => ({
-    value: p.volume,
+    value: kgToDisplay(p.volume, unit),
     label: p.label,
     frontColor: colors.primary,
     topLabelComponent: () =>
@@ -59,7 +67,7 @@ export function VolumeChart({ points }: VolumeChartProps) {
           }}
         >
           <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '600' }}>
-            {formatVolume(p.volume)}
+            {formatBarLabel(p.volume, unit, t('common.units.ton'))}
           </Text>
         </View>
       ) : null,
@@ -80,9 +88,11 @@ export function VolumeChart({ points }: VolumeChartProps) {
     <AppCard className="pb-6">
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-sm font-semibold text-foreground dark:text-foreground-dark">
-          Weekly volume
+          {t('progress.weeklyVolumeTitle')}
         </Text>
-        <Text className="text-xs text-muted dark:text-muted-dark">last 8 weeks</Text>
+        <Text className="text-xs text-muted dark:text-muted-dark">
+          {t('progress.weeklyVolumeRange')}
+        </Text>
       </View>
       <View
         onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
@@ -110,10 +120,10 @@ export function VolumeChart({ points }: VolumeChartProps) {
             yAxisColor={colors.border}
             xAxisLabelTextStyle={{ color: colors.muted, fontSize: 9 }}
             yAxisTextStyle={{ color: colors.muted, fontSize: 10 }}
-            yAxisLabelSuffix=" kg"
+            yAxisLabelSuffix={` ${unitLabel}`}
             formatYLabel={(v) => String(Math.round(Number(v)))}
             noOfSections={3}
-            maxValue={Math.ceil(maxValue * 1.2)}
+            maxValue={Math.ceil(maxValueDisplay * 1.2)}
             initialSpacing={INITIAL_SPACING}
             endSpacing={END_SPACING}
             height={180}

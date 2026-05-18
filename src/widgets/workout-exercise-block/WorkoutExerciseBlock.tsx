@@ -5,7 +5,8 @@ import { type Exercise } from '@/entities/exercise';
 import { type WorkoutExercise } from '@/entities/workout-exercise';
 import { type WorkoutSet } from '@/entities/workout-set';
 import { WorkoutSetRow } from '@/features/workouts/add-set';
-import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
+import { useTranslation } from '@/shared/i18n';
+import { useEquipmentLabel, useMuscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { AppCard } from '@/shared/ui/app-card';
 import { useThemeStore } from '@/shared/theme';
 
@@ -36,12 +37,19 @@ export function WorkoutExerciseBlock({
   onRemoveSet,
 }: WorkoutExerciseBlockProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
+  const muscleLabel = useMuscleGroupLabel();
+  const equipLabel = useEquipmentLabel();
 
   const handleMore = () => {
     if (readOnly) return;
-    Alert.alert(exercise?.name ?? 'Exercise', undefined, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove from workout', style: 'destructive', onPress: onRemoveExercise },
+    Alert.alert(exercise?.name ?? t('workouts.exercise.unknown'), undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('workouts.exercise.removeFromWorkout'),
+        style: 'destructive',
+        onPress: onRemoveExercise,
+      },
     ]);
   };
 
@@ -53,11 +61,11 @@ export function WorkoutExerciseBlock({
             className="text-lg font-semibold text-foreground dark:text-foreground-dark"
             numberOfLines={1}
           >
-            {exercise?.name ?? 'Unknown exercise'}
+            {exercise?.name ?? t('workouts.exercise.unknown')}
           </Text>
           {exercise ? (
             <Text className="text-xs text-muted dark:text-muted-dark">
-              {muscleGroupLabel(exercise.muscleGroup)} · {equipmentLabel(exercise.equipment)}
+              {muscleLabel(exercise.muscleGroup)} · {equipLabel(exercise.equipment)}
             </Text>
           ) : null}
         </View>
@@ -66,7 +74,6 @@ export function WorkoutExerciseBlock({
             onPress={handleMore}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Exercise options"
             className="h-8 w-8 items-center justify-center rounded-full active:opacity-70"
           >
             <MoreVertical color={colors.muted} size={18} strokeWidth={2} />
@@ -77,13 +84,13 @@ export function WorkoutExerciseBlock({
       <View className="flex-row items-center gap-2 px-2">
         <View className="h-5 w-7" />
         <Text className="flex-1 text-center text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Weight
+          {t('workouts.exercise.cols.weight')}
         </Text>
         <Text className="flex-1 text-center text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Reps
+          {t('workouts.exercise.cols.reps')}
         </Text>
         <Text className="flex-1 text-center text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          RPE
+          {t('workouts.exercise.cols.rpe')}
         </Text>
         <View className="h-5 w-9" />
         {readOnly ? null : <View className="h-5 w-9" />}
@@ -111,7 +118,7 @@ export function WorkoutExerciseBlock({
         >
           <Plus color={colors.muted} size={16} strokeWidth={2} />
           <Text className="text-sm font-medium text-muted dark:text-muted-dark">
-            Add set
+            {t('workouts.exercise.addSet')}
           </Text>
         </Pressable>
       )}

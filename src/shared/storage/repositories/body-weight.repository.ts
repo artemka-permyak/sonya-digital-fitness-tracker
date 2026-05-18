@@ -67,6 +67,10 @@ export class BodyWeightRepository {
   delete(id: string): void {
     this.db.runSync('DELETE FROM body_weight_entries WHERE id = $id', { $id: id });
   }
+
+  clearAll(): void {
+    this.db.runSync('DELETE FROM body_weight_entries');
+  }
 }
 
 export function useBodyWeightRepository(): BodyWeightRepository {

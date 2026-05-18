@@ -5,6 +5,9 @@ import { Text, View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
 import { type BodyWeightEntry } from '@/entities/body-weight';
+import { useDateLocale, useTranslation } from '@/shared/i18n';
+import { kgToDisplay } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { AppCard } from '@/shared/ui/app-card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useThemeStore } from '@/shared/theme';
@@ -19,18 +22,26 @@ const END_SPACING = 24;
 
 export function BodyWeightChart({ entries }: BodyWeightChartProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
+  const locale = useDateLocale();
+  const unit = useSettingsStore((s) => s.unit);
+  const unitLabel = t(`common.units.${unit}`);
   const [containerWidth, setContainerWidth] = useState(0);
 
   if (entries.length < 2) {
     return (
       <AppCard>
         <Text className="mb-1 text-sm font-semibold text-foreground dark:text-foreground-dark">
-          Body weight
+          {t('progress.bodyWeightTitle')}
         </Text>
         <EmptyState
           icon={Scale}
-          title={entries.length === 0 ? 'No entries yet' : 'Need at least 2 entries'}
-          description="Log your weight regularly to see a trend."
+          title={
+            entries.length === 0
+              ? t('progress.bodyWeightEmptyZero')
+              : t('progress.bodyWeightEmptyOne')
+          }
+          description={t('progress.bodyWeightEmptyDescription')}
         />
       </AppCard>
     );
@@ -38,17 +49,18 @@ export function BodyWeightChart({ entries }: BodyWeightChartProps) {
 
   const chrono = [...entries].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt));
   const data = chrono.map((entry) => ({
-    value: entry.weight,
-    label: format(new Date(entry.measuredAt), 'd MMM'),
+    value: kgToDisplay(entry.weight, unit),
+    label: format(new Date(entry.measuredAt), 'd MMM', { locale }),
   }));
 
-  const values = chrono.map((e) => e.weight);
+  const values = data.map((d) => d.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const padding = Math.max(1, (max - min) * 0.2);
   const yMin = Math.max(0, Math.floor(min - padding));
   const yMax = Math.ceil(max + padding);
   const latest = chrono[chrono.length - 1];
+  const latestDisplay = latest ? kgToDisplay(latest.weight, unit) : null;
 
   const plotWidth = Math.max(0, containerWidth - Y_AXIS_LABEL_WIDTH);
   const spacing =
@@ -56,21 +68,29 @@ export function BodyWeightChart({ entries }: BodyWeightChartProps) {
       ? Math.max(20, (plotWidth - INITIAL_SPACING - END_SPACING) / (chrono.length - 1))
       : 40;
 
+  const countLabel = t(
+    entries.length === 1 ? 'progress.bodyWeightCountOne' : 'progress.bodyWeightCountOther',
+    { count: entries.length },
+  );
+
   return (
     <AppCard>
       <View className="mb-3 flex-row items-end justify-between">
         <View>
           <Text className="text-sm font-semibold text-foreground dark:text-foreground-dark">
-            Body weight
+            {t('progress.bodyWeightTitle')}
           </Text>
           <Text className="mt-0.5 text-xs text-muted dark:text-muted-dark">
-            {entries.length} entries
+            {countLabel}
           </Text>
         </View>
-        {latest ? (
+        {latestDisplay !== null ? (
           <Text className="text-xl font-bold tabular-nums text-foreground dark:text-foreground-dark">
-            {latest.weight}
-            <Text className="text-sm font-medium text-muted dark:text-muted-dark"> kg</Text>
+            {Math.round(latestDisplay * 10) / 10}
+            <Text className="text-sm font-medium text-muted dark:text-muted-dark">
+              {' '}
+              {unitLabel}
+            </Text>
           </Text>
         ) : null}
       </View>
@@ -107,7 +127,7 @@ export function BodyWeightChart({ entries }: BodyWeightChartProps) {
             yAxisColor={colors.border}
             xAxisLabelTextStyle={{ color: colors.muted, fontSize: 10 }}
             yAxisTextStyle={{ color: colors.muted, fontSize: 10 }}
-            yAxisLabelSuffix=" kg"
+            yAxisLabelSuffix={` ${unitLabel}`}
             noOfSections={3}
             yAxisOffset={yMin}
             maxValue={yMax - yMin}

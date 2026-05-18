@@ -8,6 +8,7 @@ import { type Exercise, type Equipment, type MuscleGroup } from '@/entities/exer
 import { ExerciseFilters } from '@/features/exercises/exercise-filters';
 import { ExerciseSearch } from '@/features/exercises/exercise-search';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useTranslation } from '@/shared/i18n';
 import {
   useExerciseRepository,
   useWorkoutRepository,
@@ -17,6 +18,7 @@ import { ExerciseCard } from '@/widgets/exercise-card';
 
 export function AddExerciseList() {
   const router = useRouter();
+  const { t } = useTranslation();
   const exerciseRepo = useExerciseRepository();
   const workoutRepo = useWorkoutRepository();
   const addExercise = useActiveWorkoutStore((s) => s.addExercise);
@@ -59,8 +61,8 @@ export function AddExerciseList() {
         ListEmptyComponent={
           <EmptyState
             icon={Dumbbell}
-            title="No exercises match"
-            description="Try clearing filters."
+            title={t('workouts.picker.emptyTitle')}
+            description={t('workouts.picker.emptyDescription')}
           />
         }
       />

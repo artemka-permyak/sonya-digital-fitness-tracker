@@ -8,6 +8,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { UserHydrator } from '@/entities/user';
+import '@/shared/i18n';
+import { SettingsHydrator } from '@/shared/settings';
 import { DatabaseProvider } from '@/shared/storage';
 import { useThemeStore } from '@/shared/theme';
 
@@ -36,8 +38,9 @@ export default function RootLayout() {
         <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
         <Suspense fallback={<DatabaseLoadingFallback />}>
           <DatabaseProvider>
-            <UserHydrator>
-              <Stack screenOptions={{ headerShown: false }}>
+            <SettingsHydrator>
+              <UserHydrator>
+                <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="login" />
                 <Stack.Screen name="(tabs)" />
@@ -63,8 +66,9 @@ export default function RootLayout() {
                   name="progress/exercise-picker"
                   options={{ presentation: 'modal' }}
                 />
-              </Stack>
-            </UserHydrator>
+                </Stack>
+              </UserHydrator>
+            </SettingsHydrator>
           </DatabaseProvider>
         </Suspense>
       </SafeAreaProvider>

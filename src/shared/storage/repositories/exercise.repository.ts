@@ -118,6 +118,10 @@ export class ExerciseRepository {
       $id: id,
     });
   }
+
+  clearAll(): void {
+    this.db.runSync('DELETE FROM exercises');
+  }
 }
 
 export function useExerciseRepository(): ExerciseRepository {

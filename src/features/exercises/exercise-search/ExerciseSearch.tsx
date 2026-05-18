@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react-native';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { useTranslation } from '@/shared/i18n';
 import { useThemeStore } from '@/shared/theme';
 
 type ExerciseSearchProps = {
@@ -10,6 +11,7 @@ type ExerciseSearchProps = {
 
 export function ExerciseSearch({ value, onChange }: ExerciseSearchProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
 
   return (
     <View className="h-11 flex-row items-center gap-2 rounded-xl border border-border bg-surface px-3 dark:border-border-dark dark:bg-surface-dark">
@@ -17,7 +19,7 @@ export function ExerciseSearch({ value, onChange }: ExerciseSearchProps) {
       <TextInput
         value={value}
         onChangeText={onChange}
-        placeholder="Search exercises"
+        placeholder={t('exercises.searchPlaceholder')}
         placeholderTextColor={colors.muted}
         selectionColor={colors.primary}
         autoCapitalize="none"

@@ -4,11 +4,11 @@ export const logBodyWeightSchema = z.object({
   weight: z
     .string()
     .trim()
-    .min(1, 'Enter your weight')
+    .min(1, 'bodyWeight.validation.required')
     .refine((s) => {
       const n = Number(s.replace(',', '.'));
-      return !Number.isNaN(n) && n > 0 && n < 500;
-    }, 'Enter a realistic value (1–500 kg)'),
+      return !Number.isNaN(n) && n > 0 && n < 800;
+    }, 'bodyWeight.validation.range'),
 });
 
 export type LogBodyWeightFormValues = z.infer<typeof logBodyWeightSchema>;

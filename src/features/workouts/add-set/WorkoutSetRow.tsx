@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { type WorkoutSet } from '@/entities/workout-set';
+import { useTranslation } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
+import { displayToKg, kgToDisplay } from '@/shared/lib/format-weight';
+import { useSettingsStore } from '@/shared/settings';
 import { useThemeStore } from '@/shared/theme';
 
 type Field = 'weight' | 'reps' | 'rpe';
@@ -31,6 +34,8 @@ export function WorkoutSetRow({
   onRemove,
 }: WorkoutSetRowProps) {
   const colors = useThemeStore((s) => s.colors);
+  const unit = useSettingsStore((s) => s.unit);
+  const { t } = useTranslation();
   const [editing, setEditing] = useState<Field | null>(null);
   const [draft, setDraft] = useState('');
   const inputRef = useRef<TextInput>(null);
@@ -41,11 +46,13 @@ export function WorkoutSetRow({
     }
   }, [editing]);
 
+  const displayWeight = kgToDisplay(set.weight, unit);
+
   const beginEdit = (field: Field) => {
     if (readOnly) return;
     const initial =
       field === 'weight'
-        ? formatNumber(set.weight, '')
+        ? formatNumber(displayWeight, '')
         : field === 'reps'
           ? formatNumber(set.reps, '')
           : formatNumber(set.rpe, '');
@@ -63,7 +70,7 @@ export function WorkoutSetRow({
       if (valid) onChange({ rpe: parsed });
     } else if (editing === 'weight') {
       if (parsed !== null && !Number.isNaN(parsed) && parsed >= 0) {
-        onChange({ weight: parsed });
+        onChange({ weight: displayToKg(parsed, unit) });
       }
     } else if (editing === 'reps') {
       if (parsed !== null && !Number.isNaN(parsed) && parsed >= 0) {
@@ -120,7 +127,7 @@ export function WorkoutSetRow({
         </Text>
       </View>
 
-      {renderCell('weight', formatNumber(set.weight, '-'), 'decimal-pad')}
+      {renderCell('weight', formatNumber(displayWeight, '-'), 'decimal-pad')}
       {renderCell('reps', formatNumber(set.reps, '-'), 'number-pad')}
       {renderCell('rpe', formatNumber(set.rpe, '-'), 'decimal-pad')}
 
@@ -147,7 +154,7 @@ export function WorkoutSetRow({
           onPress={onRemove}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Remove set"
+          accessibilityLabel={t('workouts.setRow.removeSet')}
           className="h-9 w-9 items-center justify-center"
         >
           <Trash2 color={colors.muted} size={16} strokeWidth={2} />

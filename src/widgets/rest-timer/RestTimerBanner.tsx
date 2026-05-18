@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useRestTimerStore } from '@/entities/workout';
 import { useHaptics } from '@/shared/hooks/useHaptics';
+import { useTranslation } from '@/shared/i18n';
 import { formatCountdown } from '@/shared/lib/format-duration';
 import { useThemeStore } from '@/shared/theme';
 
@@ -14,6 +15,7 @@ export function RestTimerBanner() {
   const stop = useRestTimerStore((s) => s.stop);
   const colors = useThemeStore((s) => s.colors);
   const haptics = useHaptics();
+  const { t } = useTranslation();
   const expiredRef = useRef(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -39,6 +41,11 @@ export function RestTimerBanner() {
   const remainingSec = Math.ceil(remainingMs / 1000);
   const progress = durationSec > 0 ? Math.min(1, remainingMs / (durationSec * 1000)) : 0;
 
+  const notification = {
+    title: t('workouts.rest.notificationTitle'),
+    body: t('workouts.rest.notificationBody'),
+  };
+
   return (
     <View
       className="absolute inset-x-3 bottom-3 overflow-hidden rounded-2xl bg-card shadow-lg dark:bg-card-dark"
@@ -51,29 +58,29 @@ export function RestTimerBanner() {
       <View className="flex-row items-center gap-3 px-4 py-3">
         <View className="flex-1">
           <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-            Rest
+            {t('workouts.rest.label')}
           </Text>
           <Text className="text-2xl font-bold tabular-nums text-foreground dark:text-foreground-dark">
             {formatCountdown(remainingSec)}
           </Text>
         </View>
         <Pressable
-          onPress={() => extend(30)}
+          onPress={() => extend(30, notification)}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Add 30 seconds"
+          accessibilityLabel={t('workouts.rest.addThirtyA11y')}
           className="h-10 flex-row items-center gap-1 rounded-xl border border-border bg-surface px-3 active:opacity-80 dark:border-border-dark dark:bg-surface-dark"
         >
           <Plus color={colors.foreground} size={14} strokeWidth={2.5} />
           <Text className="text-sm font-semibold text-foreground dark:text-foreground-dark">
-            30s
+            {t('workouts.rest.addThirty')}
           </Text>
         </Pressable>
         <Pressable
           onPress={stop}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Skip rest"
+          accessibilityLabel={t('workouts.rest.skip')}
           className="h-10 w-10 items-center justify-center rounded-xl bg-foreground/10 active:opacity-80 dark:bg-foreground-dark/10"
         >
           <X color={colors.foreground} size={18} strokeWidth={2.5} />

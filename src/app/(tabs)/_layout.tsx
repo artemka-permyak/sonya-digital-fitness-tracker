@@ -9,6 +9,7 @@ import {
 import { type ComponentType } from 'react';
 
 import { useUserStore } from '@/entities/user';
+import { useTranslation } from '@/shared/i18n';
 import { useThemeStore } from '@/shared/theme';
 
 type IconProps = { color: string; size: number };
@@ -23,6 +24,7 @@ function makeIcon(Icon: LucideIcon) {
 export default function TabsLayout() {
   const colors = useThemeStore((s) => s.colors);
   const user = useUserStore((s) => s.user);
+  const { t } = useTranslation();
 
   if (!user) {
     return <Redirect href="/login" />;
@@ -46,23 +48,23 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="dashboard"
-        options={{ title: 'Home', tabBarIcon: makeIcon(Home) }}
+        options={{ title: t('tabs.home'), tabBarIcon: makeIcon(Home) }}
       />
       <Tabs.Screen
         name="workouts"
-        options={{ title: 'Workouts', tabBarIcon: makeIcon(ListChecks) }}
+        options={{ title: t('tabs.workouts'), tabBarIcon: makeIcon(ListChecks) }}
       />
       <Tabs.Screen
         name="exercises"
-        options={{ title: 'Exercises', tabBarIcon: makeIcon(Dumbbell) }}
+        options={{ title: t('tabs.exercises'), tabBarIcon: makeIcon(Dumbbell) }}
       />
       <Tabs.Screen
         name="progress"
-        options={{ title: 'Progress', tabBarIcon: makeIcon(BarChart3) }}
+        options={{ title: t('tabs.progress'), tabBarIcon: makeIcon(BarChart3) }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: 'Settings', tabBarIcon: makeIcon(SettingsIcon) }}
+        options={{ title: t('tabs.settings'), tabBarIcon: makeIcon(SettingsIcon) }}
       />
     </Tabs>
   );

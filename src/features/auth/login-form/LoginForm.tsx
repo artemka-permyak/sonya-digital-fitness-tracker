@@ -4,12 +4,14 @@ import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { useUserRepository, useUserStore } from '@/entities/user';
+import { useTranslation } from '@/shared/i18n';
 import { AppButton } from '@/shared/ui/app-button';
 import { AppInput } from '@/shared/ui/app-input';
 
 import { loginSchema, type LoginFormValues } from './schema';
 
 export function LoginForm() {
+  const { t } = useTranslation();
   const router = useRouter();
   const repo = useUserRepository();
   const signIn = useUserStore((s) => s.signIn);
@@ -36,8 +38,8 @@ export function LoginForm() {
         name="name"
         render={({ field: { value, onChange, onBlur } }) => (
           <AppInput
-            label="Your name"
-            placeholder="e.g. Artem"
+            label={t('auth.nameLabel')}
+            placeholder={t('auth.namePlaceholder')}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -46,14 +48,14 @@ export function LoginForm() {
             autoFocus
             returnKeyType="done"
             onSubmitEditing={onSubmit}
-            error={errors.name?.message}
-            hint="We store this only on your device."
+            error={errors.name?.message ? t(errors.name.message as never) : undefined}
+            hint={t('auth.nameHint')}
           />
         )}
       />
 
       <AppButton
-        label="Get started"
+        label={t('auth.submit')}
         size="lg"
         loading={isSubmitting}
         onPress={onSubmit}

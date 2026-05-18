@@ -6,7 +6,8 @@ import {
   type Equipment,
   type MuscleGroup,
 } from '@/entities/exercise';
-import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
+import { useTranslation } from '@/shared/i18n';
+import { useEquipmentLabel, useMuscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { AppChip } from '@/shared/ui/app-chip';
 
 type ExerciseFiltersProps = {
@@ -22,11 +23,15 @@ export function ExerciseFilters({
   onMuscleGroupChange,
   onEquipmentChange,
 }: ExerciseFiltersProps) {
+  const { t } = useTranslation();
+  const muscleLabel = useMuscleGroupLabel();
+  const equipLabel = useEquipmentLabel();
+
   return (
     <View className="gap-3">
       <View className="gap-1.5">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Muscle group
+          {t('exercises.filters.muscleGroup')}
         </Text>
         <ScrollView
           horizontal
@@ -34,14 +39,14 @@ export function ExerciseFilters({
           contentContainerClassName="gap-2 pr-2"
         >
           <AppChip
-            label="All"
+            label={t('exercises.filters.all')}
             selected={muscleGroup === null}
             onPress={() => onMuscleGroupChange(null)}
           />
           {MUSCLE_GROUPS.map((g) => (
             <AppChip
               key={g}
-              label={muscleGroupLabel(g)}
+              label={muscleLabel(g)}
               selected={muscleGroup === g}
               onPress={() => onMuscleGroupChange(muscleGroup === g ? null : g)}
             />
@@ -51,7 +56,7 @@ export function ExerciseFilters({
 
       <View className="gap-1.5">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
-          Equipment
+          {t('exercises.filters.equipment')}
         </Text>
         <ScrollView
           horizontal
@@ -59,14 +64,14 @@ export function ExerciseFilters({
           contentContainerClassName="gap-2 pr-2"
         >
           <AppChip
-            label="All"
+            label={t('exercises.filters.all')}
             selected={equipment === null}
             onPress={() => onEquipmentChange(null)}
           />
           {EQUIPMENT_TYPES.map((e) => (
             <AppChip
               key={e}
-              label={equipmentLabel(e)}
+              label={equipLabel(e)}
               selected={equipment === e}
               onPress={() => onEquipmentChange(equipment === e ? null : e)}
             />

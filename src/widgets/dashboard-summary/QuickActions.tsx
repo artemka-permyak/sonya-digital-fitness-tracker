@@ -1,6 +1,7 @@
 import { Play, Scale } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
+import { useTranslation } from '@/shared/i18n';
 import { useThemeStore } from '@/shared/theme';
 
 type QuickActionsProps = {
@@ -16,6 +17,7 @@ export function QuickActions({
   onPrimary,
   onLogBodyWeight,
 }: QuickActionsProps) {
+  const { t } = useTranslation();
   const colors = useThemeStore((s) => s.colors);
 
   return (
@@ -46,9 +48,11 @@ export function QuickActions({
         <Scale color={colors.foreground} size={22} strokeWidth={2} />
         <View>
           <Text className="text-base font-bold text-foreground dark:text-foreground-dark">
-            Log weight
+            {t('dashboard.logWeight')}
           </Text>
-          <Text className="text-xs text-muted dark:text-muted-dark">Body weight</Text>
+          <Text className="text-xs text-muted dark:text-muted-dark">
+            {t('dashboard.bodyWeight')}
+          </Text>
         </View>
       </Pressable>
     </View>

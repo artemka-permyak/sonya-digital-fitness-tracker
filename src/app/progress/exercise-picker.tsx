@@ -8,6 +8,7 @@ import { ExerciseFilters } from '@/features/exercises/exercise-filters';
 import { ExerciseSearch } from '@/features/exercises/exercise-search';
 import { useProgressUIStore } from '@/features/progress/ui-store';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useTranslation } from '@/shared/i18n';
 import { useExerciseRepository } from '@/shared/storage';
 import { AppScreen } from '@/shared/ui/app-screen';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -15,6 +16,7 @@ import { ExerciseCard } from '@/widgets/exercise-card';
 
 export default function ProgressExercisePickerScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const repo = useExerciseRepository();
   const setSelected = useProgressUIStore((s) => s.setSelectedExerciseId);
 
@@ -42,10 +44,10 @@ export default function ProgressExercisePickerScreen() {
     <AppScreen edges={['top', 'left', 'right', 'bottom']}>
       <View className="gap-1 pb-3">
         <Text className="text-2xl font-bold text-foreground dark:text-foreground-dark">
-          Select exercise
+          {t('progress.picker.title')}
         </Text>
         <Text className="text-sm text-muted dark:text-muted-dark">
-          Pick an exercise to chart strength progress.
+          {t('progress.picker.subtitle')}
         </Text>
       </View>
       <View className="flex-1 gap-3">
@@ -65,8 +67,8 @@ export default function ProgressExercisePickerScreen() {
           ListEmptyComponent={
             <EmptyState
               icon={Dumbbell}
-              title="No exercises match"
-              description="Try clearing filters."
+              title={t('progress.picker.emptyTitle')}
+              description={t('progress.picker.emptyDescription')}
             />
           }
         />

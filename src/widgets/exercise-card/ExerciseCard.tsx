@@ -2,7 +2,8 @@ import { ChevronRight } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { type Exercise } from '@/entities/exercise';
-import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
+import { useTranslation } from '@/shared/i18n';
+import { useEquipmentLabel, useMuscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { AppBadge } from '@/shared/ui/app-badge';
 import { AppCard } from '@/shared/ui/app-card';
 import { useThemeStore } from '@/shared/theme';
@@ -14,6 +15,9 @@ type ExerciseCardProps = {
 
 export function ExerciseCard({ exercise, onPress }: ExerciseCardProps) {
   const colors = useThemeStore((s) => s.colors);
+  const { t } = useTranslation();
+  const muscleLabel = useMuscleGroupLabel();
+  const equipLabel = useEquipmentLabel();
 
   return (
     <AppCard onPress={() => onPress(exercise)}>
@@ -26,9 +30,11 @@ export function ExerciseCard({ exercise, onPress }: ExerciseCardProps) {
             {exercise.name}
           </Text>
           <View className="flex-row flex-wrap gap-1.5">
-            <AppBadge label={muscleGroupLabel(exercise.muscleGroup)} variant="primary" />
-            <AppBadge label={equipmentLabel(exercise.equipment)} variant="outline" />
-            {exercise.isCustom ? <AppBadge label="Custom" variant="success" /> : null}
+            <AppBadge label={muscleLabel(exercise.muscleGroup)} variant="primary" />
+            <AppBadge label={equipLabel(exercise.equipment)} variant="outline" />
+            {exercise.isCustom ? (
+              <AppBadge label={t('exercises.customBadge')} variant="success" />
+            ) : null}
           </View>
         </View>
         <ChevronRight color={colors.muted} size={20} strokeWidth={2} />

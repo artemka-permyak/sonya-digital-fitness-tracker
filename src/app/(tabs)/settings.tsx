@@ -1,44 +1,55 @@
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { Alert, Text, View } from 'react-native';
 
 import { useUserRepository, useUserStore } from '@/entities/user';
+import { useResetWorkoutData } from '@/features/settings/clear-demo-data';
+import { LanguageSwitcher } from '@/features/settings/language-switcher';
+import { ThemeSwitcher } from '@/features/settings/theme-switcher';
+import { UnitSwitcher } from '@/features/settings/unit-switcher';
+import { useTranslation } from '@/shared/i18n';
 import { AppButton } from '@/shared/ui/app-button';
 import { AppCard } from '@/shared/ui/app-card';
 import { AppScreen } from '@/shared/ui/app-screen';
-import { useThemeStore, type ThemePreference } from '@/shared/theme';
 
-const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-];
+type SectionProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+function Section({ label, children }: SectionProps) {
+  return (
+    <View className="gap-2">
+      <Text className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-muted-dark">
+        {label}
+      </Text>
+      {children}
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
   const router = useRouter();
-
-  const preference = useThemeStore((s) => s.preference);
-  const setPreference = useThemeStore((s) => s.setPreference);
-
+  const { t } = useTranslation();
   const user = useUserStore((s) => s.user);
   const signOut = useUserStore((s) => s.signOut);
   const userRepo = useUserRepository();
+  const resetData = useResetWorkoutData();
+
+  const version = Constants.expoConfig?.version ?? '—';
 
   const handleSignOut = () => {
-    Alert.alert(
-      'Sign out?',
-      'This will remove your local profile. Your workouts stay on this device.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign out',
-          style: 'destructive',
-          onPress: () => {
-            signOut(userRepo);
-            router.replace('/login');
-          },
+    Alert.alert(t('settings.signOutTitle'), t('settings.signOutDescription'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.signOut'),
+        style: 'destructive',
+        onPress: () => {
+          signOut(userRepo);
+          router.replace('/login');
         },
-      ],
-    );
+      },
+    ]);
   };
 
   return (
@@ -46,53 +57,69 @@ export default function SettingsScreen() {
       <View className="gap-6">
         <View>
           <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">
-            Settings
+            {t('settings.title')}
           </Text>
           <Text className="mt-1 text-base text-muted dark:text-muted-dark">
-            Tweak appearance and preferences.
+            {t('settings.subtitle')}
           </Text>
         </View>
 
         {user ? (
-          <AppCard>
-            <Text className="text-sm font-semibold text-muted dark:text-muted-dark">
-              Profile
-            </Text>
-            <Text className="mt-2 text-xl font-semibold text-foreground dark:text-foreground-dark">
-              {user.name}
-            </Text>
-            <Text className="text-xs text-muted dark:text-muted-dark">
-              Signed in locally · no account, no sync
-            </Text>
-          </AppCard>
+          <Section label={t('settings.profile')}>
+            <AppCard>
+              <Text className="text-xl font-semibold text-foreground dark:text-foreground-dark">
+                {user.name}
+              </Text>
+              <Text className="mt-0.5 text-xs text-muted dark:text-muted-dark">
+                {t('settings.profileHint')}
+              </Text>
+            </AppCard>
+          </Section>
         ) : null}
 
-        <AppCard>
-          <Text className="mb-3 text-sm font-semibold text-muted dark:text-muted-dark">
-            Appearance
-          </Text>
-          <View className="flex-row gap-2">
-            {THEME_OPTIONS.map((opt) => (
-              <AppButton
-                key={opt.value}
-                label={opt.label}
-                size="sm"
-                variant={preference === opt.value ? 'primary' : 'secondary'}
-                onPress={() => setPreference(opt.value)}
-              />
-            ))}
-          </View>
-        </AppCard>
+        <Section label={t('settings.appearance')}>
+          <AppCard>
+            <ThemeSwitcher />
+          </AppCard>
+        </Section>
+
+        <Section label={t('settings.units')}>
+          <AppCard>
+            <UnitSwitcher />
+          </AppCard>
+        </Section>
+
+        <Section label={t('settings.language')}>
+          <AppCard>
+            <LanguageSwitcher />
+          </AppCard>
+        </Section>
+
+        <Section label={t('settings.data')}>
+          <AppButton
+            label={t('settings.resetData')}
+            variant="secondary"
+            size="md"
+            fullWidth
+            onPress={resetData}
+          />
+        </Section>
 
         {user ? (
           <AppButton
-            label="Sign out"
+            label={t('settings.signOut')}
             variant="secondary"
             size="md"
             fullWidth
             onPress={handleSignOut}
           />
         ) : null}
+
+        <Section label={t('settings.about')}>
+          <Text className="text-sm text-muted dark:text-muted-dark">
+            {t('settings.version')} {version}
+          </Text>
+        </Section>
       </View>
     </AppScreen>
   );

@@ -9,17 +9,21 @@ import {
   type Equipment,
   type MuscleGroup,
 } from '@/entities/exercise';
+import { useTranslation } from '@/shared/i18n';
+import { useEquipmentLabel, useMuscleGroupLabel } from '@/shared/lib/labels/exercise';
 import { useExerciseRepository } from '@/shared/storage';
 import { AppButton } from '@/shared/ui/app-button';
 import { AppChip } from '@/shared/ui/app-chip';
 import { AppInput } from '@/shared/ui/app-input';
-import { equipmentLabel, muscleGroupLabel } from '@/shared/lib/labels/exercise';
 
 import { createExerciseSchema, type CreateExerciseFormValues } from './schema';
 
 export function CreateExerciseForm() {
   const router = useRouter();
+  const { t } = useTranslation();
   const repo = useExerciseRepository();
+  const muscleLabel = useMuscleGroupLabel();
+  const equipLabel = useEquipmentLabel();
 
   const {
     control,
@@ -47,15 +51,15 @@ export function CreateExerciseForm() {
         name="name"
         render={({ field: { value, onChange, onBlur } }) => (
           <AppInput
-            label="Name"
-            placeholder="e.g. Pendlay Row"
+            label={t('exercises.create.nameLabel')}
+            placeholder={t('exercises.create.namePlaceholder')}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
             autoCapitalize="words"
             autoCorrect={false}
             autoFocus
-            error={errors.name?.message}
+            error={errors.name?.message ? t(errors.name.message as never) : undefined}
           />
         )}
       />
@@ -66,7 +70,7 @@ export function CreateExerciseForm() {
         render={({ field: { value, onChange } }) => (
           <View className="gap-2">
             <Text className="text-sm font-medium text-foreground dark:text-foreground-dark">
-              Muscle group
+              {t('exercises.create.muscleGroupLabel')}
             </Text>
             <ScrollView
               horizontal
@@ -76,7 +80,7 @@ export function CreateExerciseForm() {
               {MUSCLE_GROUPS.map((g) => (
                 <AppChip
                   key={g}
-                  label={muscleGroupLabel(g)}
+                  label={muscleLabel(g)}
                   selected={value === g}
                   onPress={() => onChange(g)}
                 />
@@ -92,7 +96,7 @@ export function CreateExerciseForm() {
         render={({ field: { value, onChange } }) => (
           <View className="gap-2">
             <Text className="text-sm font-medium text-foreground dark:text-foreground-dark">
-              Equipment
+              {t('exercises.create.equipmentLabel')}
             </Text>
             <ScrollView
               horizontal
@@ -102,7 +106,7 @@ export function CreateExerciseForm() {
               {EQUIPMENT_TYPES.map((e) => (
                 <AppChip
                   key={e}
-                  label={equipmentLabel(e)}
+                  label={equipLabel(e)}
                   selected={value === e}
                   onPress={() => onChange(e)}
                 />
@@ -114,14 +118,14 @@ export function CreateExerciseForm() {
 
       <View className="mt-auto gap-2">
         <AppButton
-          label="Create exercise"
+          label={t('exercises.create.submit')}
           size="lg"
           fullWidth
           loading={isSubmitting}
           onPress={onSubmit}
         />
         <AppButton
-          label="Cancel"
+          label={t('common.cancel')}
           variant="ghost"
           size="md"
           fullWidth

@@ -1,27 +1,12 @@
 import { type Equipment, type MuscleGroup } from '@/entities/exercise';
+import { useTranslation } from '@/shared/i18n';
 
-const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {
-  chest: 'Chest',
-  back: 'Back',
-  legs: 'Legs',
-  shoulders: 'Shoulders',
-  arms: 'Arms',
-  core: 'Core',
-  full_body: 'Full body',
-};
-
-const EQUIPMENT_LABELS: Record<Equipment, string> = {
-  barbell: 'Barbell',
-  dumbbell: 'Dumbbell',
-  machine: 'Machine',
-  bodyweight: 'Bodyweight',
-  cable: 'Cable',
-};
-
-export function muscleGroupLabel(group: MuscleGroup): string {
-  return MUSCLE_GROUP_LABELS[group];
+export function useMuscleGroupLabel(): (group: MuscleGroup) => string {
+  const { t } = useTranslation();
+  return (group) => t(`exercises.muscleGroup.${group}`);
 }
 
-export function equipmentLabel(equipment: Equipment): string {
-  return EQUIPMENT_LABELS[equipment];
+export function useEquipmentLabel(): (equipment: Equipment) => string {
+  const { t } = useTranslation();
+  return (equipment) => t(`exercises.equipment.${equipment}`);
 }

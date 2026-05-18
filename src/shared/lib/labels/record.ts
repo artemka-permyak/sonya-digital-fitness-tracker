@@ -1,25 +1,29 @@
 import { type PersonalRecordType } from '@/entities/personal-record';
+import { useTranslation } from '@/shared/i18n';
+import { type WeightUnit } from '@/shared/settings';
 
-const LABELS: Record<PersonalRecordType, string> = {
-  max_weight: 'Top weight',
-  max_reps: 'Top reps',
-  max_volume: 'Top set volume',
-  estimated_1rm: 'Est. 1RM',
-};
-
-const UNITS: Record<PersonalRecordType, string> = {
-  max_weight: 'kg',
-  max_reps: 'reps',
-  max_volume: 'kg',
-  estimated_1rm: 'kg',
-};
-
-export function recordLabel(type: PersonalRecordType): string {
-  return LABELS[type];
+export function useRecordLabel(): (type: PersonalRecordType) => string {
+  const { t } = useTranslation();
+  return (type) => {
+    switch (type) {
+      case 'max_weight':
+        return t('progress.pr.topWeight');
+      case 'max_reps':
+        return t('progress.pr.topReps');
+      case 'max_volume':
+        return t('progress.pr.topSetVolume');
+      case 'estimated_1rm':
+        return t('progress.pr.est1rm');
+    }
+  };
 }
 
-export function recordUnit(type: PersonalRecordType): string {
-  return UNITS[type];
+export function useRecordUnit(): (type: PersonalRecordType, unit: WeightUnit) => string {
+  const { t } = useTranslation();
+  return (type, unit) => {
+    if (type === 'max_reps') return t('common.units.reps');
+    return t(`common.units.${unit}`);
+  };
 }
 
 export function formatRecordValue(type: PersonalRecordType, value: number): string {
