@@ -7,6 +7,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { UserHydrator } from '@/entities/user';
 import { DatabaseProvider } from '@/shared/storage';
 import { useThemeStore } from '@/shared/theme';
 
@@ -35,10 +36,13 @@ export default function RootLayout() {
         <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
         <Suspense fallback={<DatabaseLoadingFallback />}>
           <DatabaseProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(tabs)" />
-            </Stack>
+            <UserHydrator>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="login" />
+                <Stack.Screen name="(tabs)" />
+              </Stack>
+            </UserHydrator>
           </DatabaseProvider>
         </Suspense>
       </SafeAreaProvider>

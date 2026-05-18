@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import {
   BarChart3,
   Dumbbell,
@@ -8,6 +8,7 @@ import {
 } from 'lucide-react-native';
 import { type ComponentType } from 'react';
 
+import { useUserStore } from '@/entities/user';
 import { useThemeStore } from '@/shared/theme';
 
 type IconProps = { color: string; size: number };
@@ -21,6 +22,11 @@ function makeIcon(Icon: LucideIcon) {
 
 export default function TabsLayout() {
   const colors = useThemeStore((s) => s.colors);
+  const user = useUserStore((s) => s.user);
+
+  if (!user) {
+    return <Redirect href="/login" />;
+  }
 
   return (
     <Tabs

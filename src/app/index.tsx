@@ -1,5 +1,8 @@
 import { Redirect } from 'expo-router';
 
+import { useUserStore } from '@/entities/user';
+
 export default function Index() {
-  return <Redirect href="/(tabs)/dashboard" />;
+  const user = useUserStore((s) => s.user);
+  return <Redirect href={user ? '/(tabs)/dashboard' : '/login'} />;
 }
