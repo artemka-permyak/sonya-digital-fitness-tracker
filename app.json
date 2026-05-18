@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Sonya Fitness Tracker",
+    "slug": "sonya-fitness-tracker",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sonyafitness",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.sonya.fitnesstracker"
+    },
+    "android": {
+      "package": "com.sonya.fitnesstracker",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
