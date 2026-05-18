@@ -55,6 +55,10 @@ export default function RootLayout() {
                   name="workout/[id]/exercise-picker"
                   options={{ presentation: 'modal' }}
                 />
+                <Stack.Screen
+                  name="body-weight/log"
+                  options={{ presentation: 'modal' }}
+                />
               </Stack>
             </UserHydrator>
           </DatabaseProvider>

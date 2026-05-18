@@ -1,36 +1,129 @@
-import { Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
-import { useExerciseRepository } from '@/shared/storage';
-import { AppCard } from '@/shared/ui/app-card';
+import { useUserStore } from '@/entities/user';
+import { type Workout } from '@/entities/workout';
+import { calculateTotalVolume } from '@/shared/lib/calculate-volume';
+import { getThisWeek } from '@/shared/lib/date-range';
+import { useWorkoutRepository } from '@/shared/storage';
 import { AppScreen } from '@/shared/ui/app-screen';
+import {
+  DashboardGreeting,
+  DraftWorkoutBanner,
+  QuickActions,
+  RecentWorkoutsList,
+  WeekStatsCard,
+} from '@/widgets/dashboard-summary';
+
+type WeekStats = {
+  workouts: number;
+  completedSets: number;
+  volume: number;
+};
+
+type RecentSummary = {
+  workout: Workout;
+  setsCount: number;
+  volume: number;
+};
+
+const MAX_RECENT = 3;
 
 export default function DashboardScreen() {
-  const exerciseRepository = useExerciseRepository();
-  const exerciseCount = exerciseRepository.count();
+  const router = useRouter();
+  const repo = useWorkoutRepository();
+  const user = useUserStore((s) => s.user);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshKey((k) => k + 1);
+    }, []),
+  );
+
+  const { activeDraft, weekStats, recent } = useMemo(() => {
+    const week = getThisWeek();
+
+    const draftList = repo.list({ status: 'draft', limit: 1 });
+    const draft = draftList[0] ?? null;
+
+    const completedThisWeek = repo.list({
+      status: 'completed',
+      from: week.fromIso,
+      to: week.toIso,
+    });
+
+    let totalVolume = 0;
+    let totalCompletedSets = 0;
+    for (const workout of completedThisWeek) {
+      const sets = repo
+        .listExercises(workout.id)
+        .flatMap((we) => repo.listSets(we.id));
+      totalVolume += calculateTotalVolume(sets);
+      totalCompletedSets += sets.filter((s) => s.isCompleted).length;
+    }
+
+    const recentCompleted = repo
+      .list({ status: 'completed', limit: MAX_RECENT })
+      .map<RecentSummary>((workout) => {
+        const sets = repo
+          .listExercises(workout.id)
+          .flatMap((we) => repo.listSets(we.id));
+        return {
+          workout,
+          setsCount: sets.length,
+          volume: calculateTotalVolume(sets),
+        };
+      });
+
+    return {
+      activeDraft: draft,
+      weekStats: {
+        workouts: completedThisWeek.length,
+        completedSets: totalCompletedSets,
+        volume: totalVolume,
+      } satisfies WeekStats,
+      recent: recentCompleted,
+    };
+  }, [repo, refreshKey]);
+
+  const handlePrimaryAction = () => {
+    if (activeDraft) {
+      router.push({ pathname: '/workout/[id]', params: { id: activeDraft.id } });
+    } else {
+      router.push('/workout/create');
+    }
+  };
 
   return (
     <AppScreen scroll>
-      <View className="gap-4">
-        <View>
-          <Text className="text-3xl font-bold text-foreground dark:text-foreground-dark">
-            Dashboard
-          </Text>
-          <Text className="mt-1 text-base text-muted dark:text-muted-dark">
-            Start your workout, track your progress.
-          </Text>
-        </View>
+      <View className="gap-5">
+        <DashboardGreeting name={user?.name ?? 'there'} />
 
-        <AppCard>
-          <Text className="text-sm font-medium text-muted dark:text-muted-dark">
-            Storage smoke check
-          </Text>
-          <Text className="mt-1 text-foreground dark:text-foreground-dark">
-            {exerciseCount} exercises loaded from local database.
-          </Text>
-          <Text className="mt-2 text-xs text-muted dark:text-muted-dark">
-            Recent workouts, weekly volume and quick actions arrive in Stage 6.
-          </Text>
-        </AppCard>
+        {activeDraft ? (
+          <DraftWorkoutBanner
+            workout={activeDraft}
+            onPress={() =>
+              router.push({ pathname: '/workout/[id]', params: { id: activeDraft.id } })
+            }
+          />
+        ) : null}
+
+        <QuickActions
+          primaryLabel={activeDraft ? 'Continue workout' : 'Start workout'}
+          primaryHint={activeDraft ? activeDraft.title : 'New session'}
+          onPrimary={handlePrimaryAction}
+          onLogBodyWeight={() => router.push('/body-weight/log')}
+        />
+
+        <WeekStatsCard
+          workouts={weekStats.workouts}
+          completedSets={weekStats.completedSets}
+          volume={weekStats.volume}
+        />
+
+        <RecentWorkoutsList items={recent} />
       </View>
     </AppScreen>
   );
